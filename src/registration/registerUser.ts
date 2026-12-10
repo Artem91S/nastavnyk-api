@@ -20,6 +20,7 @@ export function registerUser(input: RegisterInput): User {
   if (Object.keys(fields).length) throw new RegistrationError("INVALID_INPUT", fields);
 
   if (userRepository.findByEmail(email)) throw new RegistrationError("EMAIL_TAKEN");
+  if (userRepository.findByUsername(input.username)) throw new RegistrationError("USERNAME_TAKEN");
 
   return userRepository.create({ email, username: input.username });
 }

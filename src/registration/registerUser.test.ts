@@ -36,4 +36,37 @@ describe("registerUser", () => {
       "Email already registered",
     );
   });
+
+  it("rejects a username that is already taken", () => {
+    expect(() => registerUser({ ...validInput, username: "John_Doe" })).toThrow(
+      "Username already taken",
+    );
+  });
+
+  it("rejects a username that differs only by letter case", () => {
+    expect(() => registerUser({ ...validInput, username: "john_doe" })).toThrow(
+      "Username already taken",
+    );
+    expect(() => registerUser({ ...validInput, username: "JOHN_DOE" })).toThrow(
+      "Username already taken",
+    );
+  });
+
+  it("does not create a user when the username is taken", () => {
+    expect(() => registerUser({ ...validInput, username: "john_doe" })).toThrow();
+
+    expect(userRepository.findByEmail("new.user@example.com")).toBeUndefined();
+  });
+
+  it("reports the email error first when both email and username are taken", () => {
+    expect(() =>
+      registerUser({ ...validInput, email: "john@example.com", username: "John_Doe" }),
+    ).toThrow("Email already registered");
+  });
+
+  it("stores the username with the case it was entered in", () => {
+    const user = registerUser({ ...validInput, username: "Mixed_Case" });
+
+    expect(user.username).toBe("Mixed_Case");
+  });
 });
